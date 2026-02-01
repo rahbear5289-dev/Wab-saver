@@ -16,8 +16,16 @@ dotenv.config();
 const app = express();
 const __dirname = path.resolve();
 
+// Debug logs for environment variables (remove in production)
+if (!process.env.CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) {
+    console.warn('⚠️ Warning: Clerk Publishable Key or Secret Key is missing in server/.env');
+}
+
 // Middleware
-app.use(clerkMiddleware());
+app.use(clerkMiddleware({
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+    secretKey: process.env.CLERK_SECRET_KEY
+}));
 app.use(cors({
     origin: ['http://localhost:5173', 'http://localhost:3000'],
     credentials: true
@@ -25,7 +33,6 @@ app.use(cors({
 app.use(express.json());
 
 // Connect to MongoDB
-
 connectDB();
 
 // Routes
