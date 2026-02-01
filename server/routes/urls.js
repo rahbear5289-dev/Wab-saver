@@ -4,15 +4,16 @@ import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// All routes are protected
+// All routes are optional-protected
 router.use(protect);
 
 // @route   GET /api/urls
-// @desc    Get all URLs for logged in user
-// @access  Private
+// @desc    Get URLs (all if public, user-specific if logged in)
+// @access  Public/Private
 router.get('/', async (req, res) => {
     try {
-        const urls = await Url.find({ userId: req.user._id }).sort({ createdAt: -1 });
+        const query = req.user && req.user._id ? { userId: req.user._id } : {};
+        const urls = await Url.find(query).sort({ createdAt: -1 });
         res.json({
             success: true,
             count: urls.length,
@@ -34,7 +35,7 @@ router.post('/', async (req, res) => {
         const { name, url, type, status } = req.body;
 
         const newUrl = await Url.create({
-            userId: req.user._id,
+            userId: req.user ? req.user._id : null,
             name,
             url,
             type: type || 'External',
@@ -68,13 +69,13 @@ router.put('/:id', async (req, res) => {
             });
         }
 
-        // Make sure user owns the URL
-        if (url.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({
-                success: false,
-                message: 'Not authorized to update this URL'
-            });
-        }
+        // Make sure user owns the URL (disabled for public access)
+        // if (url.userId.toString() !== req.user._id.toString()) {
+        //     return res.status(401).json({
+        //         success: false,
+        //         message: 'Not authorized to update this URL'
+        //     });
+        // }
 
         url = await Url.findByIdAndUpdate(req.params.id, req.body, {
             new: true,
@@ -108,13 +109,13 @@ router.delete('/:id', async (req, res) => {
             });
         }
 
-        // Make sure user owns the URL
-        if (url.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({
-                success: false,
-                message: 'Not authorized to delete this URL'
-            });
-        }
+        // Make sure user owns the URL (disabled for public access)
+        // if (url.userId.toString() !== req.user._id.toString()) {
+        //     return res.status(401).json({
+        //         success: false,
+        //         message: 'Not authorized to delete this URL'
+        //     });
+        // }
 
         await url.deleteOne();
 

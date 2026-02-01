@@ -1,31 +1,28 @@
 import { getAuth } from '@clerk/express';
 import User from '../models/User.js';
 
-// Protect routes - verify Clerk session
+// Protect routes - verify Clerk session (now optional/non-blocking)
 export const protect = async (req, res, next) => {
     const { userId } = getAuth(req);
 
-    if (!userId) {
-        return res.status(401).json({
-            success: false,
-            message: 'Not authorized to access this route'
-        });
-    }
-
     try {
-        // Optionally, you can still fetch or sync the user with your local DB
-        // For now, we'll just attach the clerk userId to req.user for compatibility
-        req.user = { id: userId, clerkId: userId };
+        if (userId) {
+            // Find user in DB by clerkId
+            let user = await User.findOne({ clerkId: userId });
 
-        // If you want to keep using the local User model, you'd find by clerkId here
-        // const user = await User.findOne({ clerkId: userId });
-        // if (user) req.user = user;
+            if (user) {
+                req.user = user;
+            } else {
+                // If user doesn't exist in DB yet, create a temporary object or handle as public
+                // For now, let's just use the clerkId
+                req.user = { _id: null, clerkId: userId };
+            }
+        }
 
+        // Always proceed to the next middleware/route
         next();
     } catch (error) {
-        return res.status(401).json({
-            success: false,
-            message: 'Not authorized to access this route'
-        });
+        // Even on error, we proceed
+        next();
     }
 };

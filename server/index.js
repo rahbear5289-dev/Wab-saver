@@ -16,21 +16,30 @@ dotenv.config();
 const app = express();
 const __dirname = path.resolve();
 
-// Debug logs for environment variables (remove in production)
-if (!process.env.CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) {
-    console.warn('⚠️ Warning: Clerk Publishable Key or Secret Key is missing in server/.env');
-}
-
 // Middleware
-app.use(clerkMiddleware({
-    publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
-    secretKey: process.env.CLERK_SECRET_KEY
-}));
 app.use(cors({
-    origin: ['http://localhost:5173', 'http://localhost:3000'],
+    origin: ['http://localhost:5173', 'http://localhost:3000', 'http://localhost:5174'],
     credentials: true
 }));
 app.use(express.json());
+
+// Clerk middleware (optional - gracefully handles invalid/missing keys)
+if (process.env.CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY &&
+    !process.env.CLERK_SECRET_KEY.includes('PLACEHOLDER')) {
+    try {
+        app.use(clerkMiddleware({
+            publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
+            secretKey: process.env.CLERK_SECRET_KEY
+        }));
+        console.log('✅ Clerk middleware initialized');
+    } catch (error) {
+        console.warn('⚠️ Clerk middleware failed to initialize:', error.message);
+        console.warn('📝 App will run in public mode without Clerk authentication');
+    }
+} else {
+    console.warn('⚠️ Clerk keys not configured or contain placeholders');
+    console.warn('📝 App running in public mode - update server/.env with real Clerk keys to enable authentication');
+}
 
 // Connect to MongoDB
 connectDB();

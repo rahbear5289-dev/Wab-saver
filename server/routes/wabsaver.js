@@ -4,15 +4,16 @@ import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// All routes are protected
+// All routes are optional-protected
 router.use(protect);
 
 // @route   GET /api/wabsaver
-// @desc    Get all saved items for logged in user
-// @access  Private
+// @desc    Get items (all if public, user-specific if logged in)
+// @access  Public/Private
 router.get('/', async (req, res) => {
     try {
-        const items = await WabSaver.find({ userId: req.user._id }).sort({ createdAt: -1 });
+        const query = req.user && req.user._id ? { userId: req.user._id } : {};
+        const items = await WabSaver.find(query).sort({ createdAt: -1 });
         res.json({
             success: true,
             count: items.length,
@@ -34,7 +35,7 @@ router.post('/', async (req, res) => {
         const { title, url, category } = req.body;
 
         const item = await WabSaver.create({
-            userId: req.user._id,
+            userId: req.user ? req.user._id : null,
             title,
             url,
             category: category || 'Saved'
@@ -67,13 +68,13 @@ router.put('/:id', async (req, res) => {
             });
         }
 
-        // Make sure user owns the item
-        if (item.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({
-                success: false,
-                message: 'Not authorized to update this item'
-            });
-        }
+        // Make sure user owns the item (disabled for public access)
+        // if (item.userId.toString() !== req.user._id.toString()) {
+        //     return res.status(401).json({
+        //         success: false,
+        //         message: 'Not authorized to update this item'
+        //     });
+        // }
 
         item = await WabSaver.findByIdAndUpdate(req.params.id, req.body, {
             new: true,
@@ -107,13 +108,13 @@ router.delete('/:id', async (req, res) => {
             });
         }
 
-        // Make sure user owns the item
-        if (item.userId.toString() !== req.user._id.toString()) {
-            return res.status(401).json({
-                success: false,
-                message: 'Not authorized to delete this item'
-            });
-        }
+        // Make sure user owns the item (disabled for public access)
+        // if (item.userId.toString() !== req.user._id.toString()) {
+        //     return res.status(401).json({
+        //         success: false,
+        //         message: 'Not authorized to delete this item'
+        //     });
+        // }
 
         await item.deleteOne();
 
