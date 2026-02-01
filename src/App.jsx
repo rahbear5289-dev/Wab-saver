@@ -1,6 +1,5 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Home from './pages/Home';
@@ -19,30 +18,10 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/get-started" element={<GetStarted />} />
-
-            {/* Protected Routes */}
-            <Route path="/wabsaver" element={
-              <SignedIn>
-                <WabSaver />
-              </SignedIn>
-            } />
-            <Route path="/links" element={
-              <SignedIn>
-                <Links />
-              </SignedIn>
-            } />
-            <Route path="/urls" element={
-              <SignedIn>
-                <URLs />
-              </SignedIn>
-            } />
-            <Route path="/todolist" element={
-              <SignedIn>
-                <TodoList />
-              </SignedIn>
-            } />
-
-            {/* Redirect any other unknown routes or sign-in state handling */}
+            <Route path="/wabsaver" element={<WabSaver />} />
+            <Route path="/links" element={<Links />} />
+            <Route path="/urls" element={<URLs />} />
+            <Route path="/todolist" element={<TodoList />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
