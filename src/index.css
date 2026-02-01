@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply antialiased text-gray-900 bg-purple-50/30;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  
+  .perspective-2000 {
+    perspective: 2000px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+
+  .rotate-x-1 { transform: rotateX(1deg); }
+  .rotate-x-2 { transform: rotateX(2deg); }
+  .rotate-x-6 { transform: rotateX(6deg); }
+  .rotate-x-12 { transform: rotateX(12deg); }
+  
+  .rotate-y-1 { transform: rotateY(1deg); }
+  .rotate-y-2 { transform: rotateY(2deg); }
+  .rotate-y-6 { transform: rotateY(6deg); }
+  .rotate-y-12 { transform: rotateY(12deg); }
+
+  .translate-z-10 { transform: translateZ(10px); }
+  .translate-z-20 { transform: translateZ(20px); }
+  .translate-z-50 { transform: translateZ(50px); }
+
+  .shadow-3d-purple {
+    box-shadow: 
+      0 1px 1px hsl(270deg 50% 30% / 0.1),
+      0 2px 2px hsl(270deg 50% 30% / 0.1),
+      0 4px 4px hsl(270deg 50% 30% / 0.1),
+      0 8px 8px hsl(270deg 50% 30% / 0.2),
+      0 16px 16px hsl(270deg 50% 30% / 0.2);
+  }
+
+  .glass-purple {
+    @apply bg-white/70 backdrop-blur-lg border border-purple-100/50;
+  }
+}
+
+/* Custom 3D animations */
+@keyframes float {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
